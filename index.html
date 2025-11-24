@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormulaGen - Gerador de Fórmulas para Planilhas</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4bb543;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            color: var(--light);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1.5rem;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        select, input, textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: var(--dark);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent);
+            transform: translateY(-2px);
+        }
+        
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn:hover {
+            background: var(--secondary);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-generate {
+            width: 100%;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+        
+        .formula-display {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .formula-display.active {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn-copy, .btn-clear {
+            flex: 1;
+        }
+        
+        .btn-copy {
+            background: var(--success);
+        }
+        
+        .btn-clear {
+            background: #e63946;
+        }
+        
+        .examples {
+            margin-top: 2rem;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+        
+        .examples h3 {
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+        
+        .example-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+        
+        .example-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .example-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .example-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .example-desc {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements" id="floatingElements"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="logo">FormulaGen</h1>
+            <p class="tagline">Gerador inteligente de fórmulas para Excel e Google Sheets</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="input-section">
+                <h2 class="section-title">📊 Configurar Fórmula</h2>
+                
+                <div class="form-group">
+                    <label for="formulaType">Tipo de Fórmula</label>
+                    <select id="formulaType">
+                        <option value="soma">SOMA - Adicionar valores</option>
+                        <option value="media">MÉDIA - Calcular média</option>
+                        <option value="contar">CONTAR - Contar células</option>
+                        <option value="se">SE - Condicional</option>
+                        <option value="procv">PROCV - Buscar dados</option>
+                        <option value="concat">CONCATENAR - Juntar textos</option>
+                        <option value="data">DATA - Trabalhar com datas</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="rangeGroup">
+                    <label for="cellRange">Intervalo de Células</label>
+                    <input type="text" id="cellRange" placeholder="Ex: A1:A10">
+                </div>
+                
+                <div class="form-group" id="conditionGroup" style="display: none;">
+                    <label for="condition">Condição</label>
+                    <input type="text" id="condition" placeholder="Ex: A1>10">
+                </div>
+                
+                <div class="form-group" id="trueValueGroup" style="display: none;">
+                    <label for="trueValue">Valor se VERDADEIRO</label>
+                    <input type="text" id="trueValue" placeholder="Ex: 'Aprovado'">
+                </div>
+                
+                <div class="form-group" id="falseValueGroup" style="display: none;">
+                    <label for="falseValue">Valor se FALSO</label>
+                    <input type="text" id="falseValue" placeholder="Ex: 'Reprovado'">
+                </div>
+                
+                <div class="form-group" id="lookupValueGroup" style="display: none;">
+                    <label for="lookupValue">Valor a ser procurado</label>
+                    <input type="text" id="lookupValue" placeholder="Ex: B2">
+                </div>
+                
+                <div class="form-group" id="tableArrayGroup" style="display: none;">
+                    <label for="tableArray">Intervalo da tabela</label>
+                    <input type="text" id="tableArray" placeholder="Ex: D1:F20">
+                </div>
+                
+                <div class="form-group" id="colIndexGroup" style="display: none;">
+                    <label for="colIndex">Número da coluna</label>
+                    <input type="number" id="colIndex" placeholder="Ex: 2" min="1">
+                </div>
+                
+                <div class="form-group" id="text1Group" style="display: none;">
+                    <label for="text1">Primeiro texto</label>
+                    <input type="text" id="text1" placeholder="Ex: A2">
+                </div>
+                
+                <div class="form-group" id="text2Group" style="display: none;">
+                    <label for="text2">Segundo texto</label>
+                    <input type="text" id="text2" placeholder="Ex: B2">
+                </div>
+                
+                <button class="btn btn-generate" id="generateBtn">
+                    <span>⚡ Gerar Fórmula</span>
+                </button>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">📝 Fórmula Gerada</h2>
+                
+                <div class="formula-display" id="formulaDisplay">
+                    Sua fórmula aparecerá aqui...
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-copy" id="copyBtn">
+                        <span>📋 Copiar</span>
+                    </button>
+                    <button class="btn btn-clear" id="clearBtn">
+                        <span>🗑️ Limpar</span>
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h3 class="section-title">💡 Como usar</h3>
+                    <p>1. Selecione o tipo de fórmula desejada</p>
+                    <p>2. Preencha os campos necessários</p>
+                    <p>3. Clique em "Gerar Fórmula"</p>
+                    <p>4. Copie e cole em sua planilha</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="examples">
+            <h3>📚 Exemplos Práticos</h3>
+            <div class="example-cards">
+                <div class="example-card" data-example="soma">
+                    <div class="example-title">Somar vendas</div>
+                    <div class="example-desc">Soma todos os valores de uma coluna de vendas</div>
+                </div>
+                <div class="example-card" data-example="media">
+                    <div class="example-title">Média de notas</div>
+                    <div class="example-desc">Calcula a média das notas de alunos</div>
+                </div>
+                <div class="example-card" data-example="se">
+                    <div class="example-title">Aprovação</div>
+                    <div class="example-desc">Verifica se aluno foi aprovado (nota ≥ 7)</div>
+                </div>
+                <div class="example-card" data-example="procv">
+                    <div class="example-title">Buscar produto</div>
+                    <div class="example-desc">Procura preço de produto na tabela</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>FormulaGen &copy; 2023 - Gerador de fórmulas para Excel e Google Sheets</p>
+        </footer>
+    </div>
+    
+    <div class="notification" id="notification">Fórmula copiada com sucesso!</div>
+    
+    <script>
+        // Elementos DOM
+        const formulaType = document.getElementById('formulaType');
+        const cellRange = document.getElementById('cellRange');
+        const condition = document.getElementById('condition');
+        const trueValue = document.getElementById('trueValue');
+        const falseValue = document.getElementById('falseValue');
+        const lookupValue = document.getElementById('lookupValue');
+        const tableArray = document.getElementById('tableArray');
+        const colIndex = document.getElementById('colIndex');
+        const text1 = document.getElementById('text1');
+        const text2 = document.getElementById('text2');
+        const generateBtn = document.getElementById('generateBtn');
+        const formulaDisplay = document.getElementById('formulaDisplay');
+        const copyBtn = document.getElementById('copyBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const notification = document.getElementById('notification');
+        
+        // Grupos de campos
+        const rangeGroup = document.getElementById('rangeGroup');
+        const conditionGroup = document.getElementById('conditionGroup');
+        const trueValueGroup = document.getElementById('trueValueGroup');
+        const falseValueGroup = document.getElementById('falseValueGroup');
+        const lookupValueGroup = document.getElementById('lookupValueGroup');
+        const tableArrayGroup = document.getElementById('tableArrayGroup');
+        const colIndexGroup = document.getElementById('colIndexGroup');
+        const text1Group = document.getElementById('text1Group');
+        const text2Group = document.getElementById('text2Group');
+        
+        // Sons
+        const clickSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
+        const successSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
+        const errorSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
+        
+        // Configurar sons simples (em um ambiente real, usaríamos arquivos de áudio reais)
+        function playSound(type) {
+            // Em um ambiente real, carregaríamos arquivos de áudio reais
+            // Por simplicidade, vamos apenas simular o som com um beep
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                if (type === 'click') {
+                    oscillator.frequency.value = 800;
+                    gainNode.gain.value = 0.1;
+                    oscillator.start();
+                    setTimeout(() => oscillator.stop(), 100);
+                } else if (type === 'success') {
+                    oscillator.frequency.value = 1000;
+                    gainNode.gain.value = 0.1;
+                    oscillator.start();
+                    setTimeout(() => {
+                        oscillator.frequency.value = 1200;
+                    }, 100);
+                    setTimeout(() => oscillator.stop(), 200);
+                } else if (type === 'error') {
+                    oscillator.frequency.value = 400;
+                    gainNode.gain.value = 0.1;
+                    oscillator.start();
+                    setTimeout(() => oscillator.stop(), 300);
+                }
+            } catch (e) {
+                console.log("Áudio não suportado neste navegador");
+            }
+        }
+        
+        // Mostrar/ocultar campos baseado no tipo de fórmula
+        function updateFormFields() {
+            const type = formulaType.value;
+            
+            // Reset todos os grupos
+            rangeGroup.style.display = 'block';
+            conditionGroup.style.display = 'none';
+            trueValueGroup.style.display = 'none';
+            falseValueGroup.style.display = 'none';
+            lookupValueGroup.style.display = 'none';
+            tableArrayGroup.style.display = 'none';
+            colIndexGroup.style.display = 'none';
+            text1Group.style.display = 'none';
+            text2Group.style.display = 'none';
+            
+            // Mostrar grupos específicos baseado no tipo
+            switch(type) {
+                case 'soma':
+                case 'media':
+                case 'contar':
+                    // Apenas intervalo
+                    break;
+                case 'se':
+                    conditionGroup.style.display = 'block';
+                    trueValueGroup.style.display = 'block';
+                    falseValueGroup.style.display = 'block';
+                    break;
+                case 'procv':
+                    lookupValueGroup.style.display = 'block';
+                    tableArrayGroup.style.display = 'block';
+                    colIndexGroup.style.display = 'block';
+                    rangeGroup.style.display = 'none';
+                    break;
+                case 'concat':
+                    text1Group.style.display = 'block';
+                    text2Group.style.display = 'block';
+                    rangeGroup.style.display = 'none';
+                    break;
+                case 'data':
+                    // Para fórmulas de data, vamos usar o intervalo
+                    break;
+            }
+        }
+        
+        // Gerar fórmula baseada nas entradas
+        function generateFormula() {
+            playSound('click');
+            
+            const type = formulaType.value;
+            let formula = '';
+            
+            switch(type) {
+                case 'soma':
+                    formula = `=SOMA(${cellRange.value || 'A1:A10'})`;
+                    break;
+                case 'media':
+                    formula = `=MÉDIA(${cellRange.value || 'A1:A10'})`;
+                    break;
+                case 'contar':
+                    formula = `=CONTAR(${cellRange.value || 'A1:A10'})`;
+                    break;
+                case 'se':
+                    formula = `=SE(${condition.value || 'A1>10'}, ${trueValue.value || '"Aprovado"'}, ${falseValue.value || '"Reprovado"'})`;
+                    break;
+                case 'procv':
+                    formula = `=PROCV(${lookupValue.value || 'B2'}, ${tableArray.value || 'D1:F20'}, ${colIndex.value || '2'}, FALSO)`;
+                    break;
+                case 'concat':
+                    formula = `=CONCATENAR(${text1.value || 'A2'}, " ", ${text2.value || 'B2'})`;
+                    break;
+                case 'data':
+                    formula = `=HOJE()`;
+                    break;
+                default:
+                    formula = 'Selecione um tipo de fórmula válido';
+            }
+            
+            formulaDisplay.textContent = formula;
+            formulaDisplay.classList.add('active');
+            
+            playSound('success');
+        }
+        
+        // Copiar fórmula para a área de transferência
+        function copyFormula() {
+            if (formulaDisplay.textContent && formulaDisplay.textContent !== 'Sua fórmula aparecerá aqui...') {
+                navigator.clipboard.writeText(formulaDisplay.textContent)
+                    .then(() => {
+                        playSound('success');
+                        showNotification('Fórmula copiada com sucesso!');
+                    })
+                    .catch(err => {
+                        playSound('error');
+                        showNotification('Erro ao copiar a fórmula');
+                        console.error('Erro ao copiar: ', err);
+                    });
+            } else {
+                playSound('error');
+                showNotification('Nenhuma fórmula para copiar');
+            }
+        }
+        
+        // Limpar campos
+        function clearFields() {
+            playSound('click');
+            
+            cellRange.value = '';
+            condition.value = '';
+            trueValue.value = '';
+            falseValue.value = '';
+            lookupValue.value = '';
+            tableArray.value = '';
+            colIndex.value = '';
+            text1.value = '';
+            text2.value = '';
+            
+            formulaDisplay.textContent = 'Sua fórmula aparecerá aqui...';
+            formulaDisplay.classList.remove('active');
+        }
+        
+        // Mostrar notificação
+        function showNotification(message) {
+            notification.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Carregar exemplo
+        function loadExample(exampleType) {
+            playSound('click');
+            
+            formulaType.value = exampleType;
+            updateFormFields();
+            
+            switch(exampleType) {
+                case 'soma':
+                    cellRange.value = 'B2:B100';
+                    break;
+                case 'media':
+                    cellRange.value = 'C2:C30';
+                    break;
+                case 'se':
+                    condition.value = 'C2>=7';
+                    trueValue.value = '"Aprovado"';
+                    falseValue.value = '"Reprovado"';
+                    break;
+                case 'procv':
+                    lookupValue.value = 'A2';
+                    tableArray.value = 'E2:F50';
+                    colIndex.value = '2';
+                    break;
+            }
+            
+            generateFormula();
+        }
+        
+        // Criar elementos flutuantes para o fundo
+        function createFloatingElements() {
+            const container = document.getElementById('floatingElements');
+            const count = 15;
+            
+            for (let i = 0; i < count; i++) {
+                const element = document.createElement('div');
+                element.classList.add('floating-element');
+                
+                // Tamanho aleatório
+                const size = Math.random() * 60 + 20;
+                element.style.width = `${size}px`;
+                element.style.height = `${size}px`;
+                
+                // Posição aleatória
+                element.style.left = `${Math.random() * 100}%`;
+                element.style.top = `${Math.random() * 100}%`;
+                
+                // Atraso de animação aleatório
+                element.style.animationDelay = `${Math.random() * 10}s`;
+                
+                container.appendChild(element);
+            }
+        }
+        
+        // Event Listeners
+        formulaType.addEventListener('change', updateFormFields);
+        generateBtn.addEventListener('click', generateFormula);
+        copyBtn.addEventListener('click', copyFormula);
+        clearBtn.addEventListener('click', clearFields);
+        
+        // Exemplos
+        document.querySelectorAll('.example-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const exampleType = card.getAttribute('data-example');
+                loadExample(exampleType);
+            });
+        });
+        
+        // Inicialização
+        updateFormFields();
+        createFloatingElements();
+    </script>
+</body>
+</html>
